@@ -1,0 +1,22 @@
+name: RideNav Google
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          brew list xcodegen || brew install xcodegen
+          mkdir -p Generated
+          xcodegen generate
+          xcodebuild -scheme RideNav -project RideNav.xcodeproj -configuration Release -destination 'generic/platform=iOS' -derivedDataPath out CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          ditto out/Build/Products/Release-iphoneos/RideNav.app Payload/RideNav.app
+          test -d Payload/RideNav.app/PlugIns/RideLive.appex
+          zip -qr RideNav-google.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RideNav-google
+          path: RideNav-google.ipa
