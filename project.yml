@@ -1,0 +1,58 @@
+name: RideNav
+options:
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "3.0.0"
+    CURRENT_PROJECT_VERSION: "30"
+    TARGETED_DEVICE_FAMILY: "1"
+packages:
+  GoogleNavigation:
+    url: https://github.com/googlemaps/ios-navigation-sdk
+    exactVersion: 11.4.0
+targets:
+  RideNav:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bikenav.google
+        OTHER_LDFLAGS: "-ObjC"
+    info:
+      path: Generated/App.plist
+      properties:
+        CFBundleDisplayName: RideNav G
+        UILaunchScreen: {}
+        NSLocationWhenInUseUsageDescription: Show your position, record rides and guide you while riding.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Keep guiding you while the phone is locked.
+        NSBluetoothAlwaysUsageDescription: Send navigation to your ZARAA display.
+        UIBackgroundModes: [location, bluetooth-central, audio]
+        NSSupportsLiveActivities: true
+    dependencies:
+      - target: RideLive
+        embed: true
+      - package: GoogleNavigation
+        product: GoogleNavigation
+  RideLive:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bikenav.google.RideLive
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: Generated/Live.plist
+      properties:
+        CFBundleDisplayName: RideNav Live
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+schemes:
+  RideNav:
+    build:
+      targets:
+        RideNav: all
